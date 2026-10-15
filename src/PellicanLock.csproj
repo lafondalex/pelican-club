@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile pour le .NET Framework 4.8 déjà présent dans Windows 10/11 : l'exe roule sans rien installer. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PellicanLock</AssemblyName>
+    <RootNamespace>PellicanLock</RootNamespace>
+    <Version>0.2.0</Version>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Le logo est intégré dans l'exe sous ce nom exact (lu par LogoBox dans Controls.cs). -->
+    <EmbeddedResource Include="logo.png" LogicalName="PellicanLock.logo.png" />
+  </ItemGroup>
+
+</Project>

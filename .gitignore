@@ -1,0 +1,8 @@
+# Configuration propre à chaque PC (station, clé, NIP) : jamais dans Git
+PellicanLock.ini
+
+# Compilation
+src/bin/
+src/obj/
+*.old.exe
+__pycache__/

@@ -1,0 +1,8 @@
+{
+  "webhooks": [
+    { "event": "new_member_booking",       "url": "https://VOTRE-ADRESSE-LAMBDA.lambda-url.ca-central-1.on.aws/" },
+    { "event": "invoice_paid",             "url": "https://VOTRE-ADRESSE-LAMBDA.lambda-url.ca-central-1.on.aws/" },
+    { "event": "member_booking_updated",   "url": "https://VOTRE-ADRESSE-LAMBDA.lambda-url.ca-central-1.on.aws/" },
+    { "event": "member_booking_cancelled", "url": "https://VOTRE-ADRESSE-LAMBDA.lambda-url.ca-central-1.on.aws/" }
+  ]
+}
