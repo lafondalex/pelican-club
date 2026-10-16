@@ -12,6 +12,7 @@ namespace PellicanLock
     {
         public bool AllowClose;
         public readonly TapGesture AdminTap = new TapGesture();   // 5 clics rapides sur l'horloge
+        public event Action AdminRequested;                       // petit cadenas en bas à droite (écrans tactiles)
 
         readonly float s;
         readonly Label clock, status, detail, network;
@@ -57,11 +58,21 @@ namespace PellicanLock
             network = AddLabel("", 15, FontStyle.Regular, "Segoe UI", Theme.Warn,
                 new RectangleF(40 * s, 40 * s, size.Width / 2f, 30 * s), ContentAlignment.MiddleLeft);
 
-            string footer = "Besoin d'aide ? Appelez le numéro affiché dans la salle.";
+            string footer = "Besoin d'aide ? Communiquez avec nous au 819-679-8030";
             if (cfg.Demo)
                 footer += "\nDÉMO  ·  Ctrl+Alt+Maj+D : relancer la démo  ·  Ctrl+Alt+Q : quitter";
             AddLabel(footer, 15, FontStyle.Regular, "Segoe UI", Theme.Muted,
                 new RectangleF(0, size.Height - 96 * s, size.Width, 72 * s));
+
+            // Cadenas discret pour ouvrir le pavé du NIP sans clavier. Zone tactile plus grande que l'icône.
+            if (cfg.Demo || cfg.AllowQuit || cfg.AdminPin.Length > 0)
+            {
+                var admin = AddLabel("\uE72E", 22, FontStyle.Regular, "Segoe MDL2 Assets", Theme.Dim,
+                    new RectangleF(size.Width - 104 * s, size.Height - 104 * s, 80 * s, 80 * s));
+                admin.Cursor = Cursors.Hand;
+                admin.Click += (o, e) => AdminRequested?.Invoke();
+                admin.BringToFront();   // par-dessus la ligne du bas, qui couvre toute la largeur
+            }
         }
 
         Label AddLabel(string text, float px, FontStyle style, string family, Color color, RectangleF r,

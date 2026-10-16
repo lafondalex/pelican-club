@@ -52,6 +52,7 @@ namespace PellicanLock
             hook.QuitHotkey += OnQuitHotkey;
             // Sans clavier (ex. Splashtop) : 5 clics rapides sur l'horloge ou sur le compte à rebours.
             main.AdminTap.Triggered += OnQuitHotkey;
+            main.AdminRequested += OnQuitHotkey;   // écran tactile : cadenas en bas à droite
             overlay.AdminTap.Triggered += OnQuitHotkey;
 
             timer.Tick += (o, e) => Tick();
@@ -157,7 +158,7 @@ namespace PellicanLock
             else
                 main.SetNetwork("");
 
-            string next = NextText(now) ?? "Baie libre — réservez sur lepelicanclub.com";
+            string next = NextText(now) ?? "Baie libre — réservez via l'application Le Pelican Club ou sur lepelicanclub.com";
             string thanks = mono < thanksUntil ? "Votre session est terminée. Merci et à bientôt !" : "";
             main.SetStatus(next, thanks, Theme.Muted);
         }

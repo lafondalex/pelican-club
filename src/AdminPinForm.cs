@@ -26,7 +26,7 @@ namespace PellicanLock
         readonly Timer timer = new Timer { Interval = 250 };
         string entry = "";
         int failures;
-        long lockoutUntil, lastActivity;
+        long lockoutUntil, lastActivity, openedAt;
 
         public AdminPinForm(Screen screen, string pin)
         {
@@ -87,14 +87,20 @@ namespace PellicanLock
                 Controls.Add(b);
             }
 
-            AddLabel("Échap pour annuler", 14, FontStyle.Regular, Theme.Dim,
-                new RectangleF(0, Height - 40 * s, Width, 24 * s));
+            // Écran tactile : pas de touche Échap, donc « Annuler » se touche aussi.
+            var cancel = AddLabel("Annuler", 16, FontStyle.Regular, Theme.Muted,
+                new RectangleF(Width / 2f - 90 * s, Height - 52 * s, 180 * s, 40 * s));
+            cancel.Cursor = Cursors.Hand;
+            cancel.Click += (o, e) => Cancel();
 
             timer.Tick += (o, e) => TickTimer();
         }
 
         Label AddLabel(string text, float px, FontStyle style, Color color, RectangleF r)
         {
+            // Reste à l'intérieur de la bordure : un Label peint son fond et couperait le contour.
+            float m = 8 * s;
+            r = RectangleF.Intersect(r, new RectangleF(m, m, Width - 2 * m, Height - 2 * m));
             var l = new Label
             {
                 Text = text, Font = Theme.Font(px, s, style), ForeColor = color, BackColor = Theme.Bg,
@@ -116,9 +122,19 @@ namespace PellicanLock
         {
             base.OnPaint(e);
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using (var pen = new Pen(Theme.Accent, Math.Max(2f, 2 * s)))
-            using (var path = Theme.Rounded(new RectangleF(1, 1, Width - 3, Height - 3), 24 * s))
+            // Contour entièrement à l'intérieur de la Region arrondie (sinon les coins sont rognés).
+            float pw = Math.Max(2f, 2 * s), i = pw / 2f + 1;
+            using (var pen = new Pen(Theme.Accent, pw))
+            using (var path = Theme.Rounded(new RectangleF(i, i, Width - 1 - 2 * i, Height - 1 - 2 * i), 24 * s - i))
                 e.Graphics.DrawPath(pen, path);
+        }
+
+        protected override void OnDeactivate(EventArgs e)
+        {
+            // Toucher l'écran derrière ferme la fenêtre ; sinon elle reviendrait au premier plan à chaque seconde.
+            // Petit délai : l'ouverture elle-même peut faire passer le focus brièvement ailleurs.
+            if (Visible && Clock.NowMs - openedAt > 500) Cancel();
+            base.OnDeactivate(e);
         }
 
         /// <summary>Ouvre la fenêtre (vide) par-dessus tout.</summary>
@@ -128,7 +144,7 @@ namespace PellicanLock
             code.SetValue("");
             code.SetError(false);
             SetMessage(Locked ? LockoutText() : "", Locked ? Theme.Error : Theme.Muted);
-            lastActivity = Clock.NowMs;
+            lastActivity = openedAt = Clock.NowMs;
             Show();
             Native.KeepOnTop(Handle);
             Native.ForceForeground(Handle);

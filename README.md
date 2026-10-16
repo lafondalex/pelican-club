@@ -5,7 +5,7 @@
 | `PellicanLock.exe` | L'application des PC de baie, déjà compilée |
 | `PellicanLock.example.ini` | Modèle de configuration à copier en `PellicanLock.ini` sur chaque PC |
 | `mettre-a-jour.bat` | Met le PC à jour depuis GitHub et relance l'exe |
-| `Démo.bat` | Horaire fictif pour tester sans serveur |
+| `demo.bat` | Horaire fictif pour tester sans serveur |
 | `src/` | Sources C# de l'exe |
 | `lambda/` | Code AWS Lambda (horaire des baies, webhooks Optix) |
 
