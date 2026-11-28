@@ -57,7 +57,6 @@ NEW_BOOKING_WAIT_SEC = int(os.environ.get("NEW_BOOKING_WAIT_SEC", "20"))  # lais
 
 STATIONS_PREFIX = "stations/"
 TOKEN_KEY = "config/optix-token.json"
-SIGNATURE_MAX_AGE_SEC = 6 * 3600       # Optix réessaie jusqu'à 10 fois aux 10 min
 KEEP_PAST_SESSIONS_SEC = 24 * 3600     # sessions terminées gardées 24 h dans le fichier, puis retirées
 PC_HORIZON_SEC = 48 * 3600             # les PC reçoivent les réservations des prochaines 48 h
 HANDLED_EVENTS = {"new_member_booking", "invoice_paid", "member_booking_cancelled", "member_booking_updated"}
@@ -202,10 +201,11 @@ def verify_signature(fields):
         return False
     if OPTIX_CLIENT_ID and client_id != OPTIX_CLIENT_ID:
         return False
-    try:
-        if abs(time.time() - int(ts)) > SIGNATURE_MAX_AGE_SEC:
-            return False
-    except ValueError:
+    # Pas de contrôle d'âge sur created_timestamp : pour member_booking_updated et
+    # member_booking_cancelled, Optix y met l'heure de CRÉATION de la réservation
+    # (parfois vieille de plusieurs jours), pas l'heure d'envoi du webhook.
+    # Un contrôle d'âge rejetait donc toutes les modifications et annulations.
+    if not ts.isdigit():
         return False
     expected = hashlib.sha1(f"{client_id}{OPTIX_CLIENT_SECRET}{ts}".encode()).hexdigest()
     return hmac.compare_digest(expected, received.lower())
